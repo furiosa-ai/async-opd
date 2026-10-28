@@ -1,4 +1,4 @@
-# AsyncOPD
+# AsyncOPD: How Stale Can On-Policy Distillation Be?
 
 AsyncOPD is a multi-process training pipeline for language-model distillation, reward-based reinforcement learning, and supervised fine-tuning. It supports on-policy distillation (OPD), GRPO/DAPO-style training, and SFT with vLLM generation, FSDP/Megatron training, and NCCL GPU-direct weight synchronization.
 
