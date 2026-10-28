@@ -6,6 +6,7 @@ For full documentation, see the [documentation index](docs/index.md).
 
 ## 🔔 Updates
 
+- **Sep 24, 2026** AsyncOPD is accepted to NeurIPS 2026! 🎉
 - **May 23, 2026** AsyncOPD is accepted to ICML 2026 DEMO Workshop! 🎉
 
 ## Why AsyncOPD?
