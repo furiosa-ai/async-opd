@@ -173,6 +173,27 @@ def should_try_full_response_match(ground_truth: str) -> bool:
     return bool(re.search(symbolic_words, text, flags=re.IGNORECASE))
 
 
+def ground_truth_for_matching(gt_raw: str, pattern: str = None) -> str:
+    """Choose the ground-truth string used by answer matching.
+
+    For symbolic answers (MATH-style), the raw answer is already the canonical
+    expression.  Running ``extract_answer`` over a bare expression such as
+    ``\\frac{1}{2}`` falls back to the last number (``2``), and a prediction
+    of ``2`` would then be scored correct.  Keep raw symbolic answers and let
+    ``answers_match`` compare the prediction against the expression directly.
+    Ground truths with an explicit answer marker (a GSM8K ``#### 72``
+    solution, or ``\\boxed{...}``) are still extracted as before.
+    """
+    if (
+        pattern is None
+        and "####" not in gt_raw
+        and "\\boxed" not in gt_raw
+        and should_try_full_response_match(gt_raw)
+    ):
+        return gt_raw
+    return extract_answer(gt_raw, pattern=pattern) or gt_raw
+
+
 def should_try_full_response_candidate(response: str, ground_truth: str) -> bool:
     """Return whether it is safe/useful to parse an entire response.
 

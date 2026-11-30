@@ -192,6 +192,44 @@ class TestCorrectnessReward:
         assert rewards[2] == 0.0  # no answer
         assert rewards[3] == 1.0  # correct
 
+    def test_symbolic_ground_truth_not_reduced_to_last_number(self):
+        """A bare number taken from a symbolic answer must not earn reward."""
+        from opd.reward import correctness_reward
+
+        class TextTokenizer:
+            def decode(self, ids, skip_special_tokens=True):
+                return ids
+
+        cases = [
+            # (ground truth, wrong boxed answer equal to its last number)
+            ("\\frac{1}{2}", "2"),
+            ("9\\sqrt{15}", "15"),
+            ("\\dfrac{5}{6}", "6"),
+            ("e^{-2}", "-2"),
+        ]
+        responses, ground_truths = [], []
+        for gt, wrong in cases:
+            responses += [f"So the answer is \\boxed{{{gt}}}.",
+                          f"So the answer is \\boxed{{{wrong}}}."]
+            ground_truths += [gt, gt]
+        rewards = correctness_reward(responses, ground_truths, TextTokenizer(),
+                                     group_size=2)
+        assert rewards.tolist() == [1.0, 0.0] * len(cases)
+
+    def test_gsm8k_solution_ground_truth_still_extracted(self):
+        """A full GSM8K solution keeps using its '#### N' answer."""
+        from opd.reward import correctness_reward
+
+        class TextTokenizer:
+            def decode(self, ids, skip_special_tokens=True):
+                return ids
+
+        gt = "28 days / 7 days/week = <<28/7=4>>4 weeks\n#### 4"
+        rewards = correctness_reward(
+            ["So the answer is \\boxed{4}.", "So the answer is \\boxed{7}."],
+            [gt, gt], TextTokenizer(), group_size=2)
+        assert rewards.tolist() == [1.0, 0.0]
+
 
 class TestGroupAdvantages:
     """Tests for opd.reward.compute_group_advantages."""

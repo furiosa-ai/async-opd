@@ -10,6 +10,7 @@ import torch
 from opd.utils.eval import (
     extract_answer,
     answers_match,
+    ground_truth_for_matching,
     should_try_full_response_match,
 )
 
@@ -66,7 +67,7 @@ def correctness_reward(responses, ground_truths, tokenizer, group_size,
         predicted = extract_answer(text, pattern=answer_pattern)
         # Ground truth may be a full solution (e.g., GSM8K "#### 72"),
         # so extract the answer from it too.
-        gt = extract_answer(ground_truths[i], pattern=answer_pattern) or ground_truths[i]
+        gt = ground_truth_for_matching(ground_truths[i], pattern=answer_pattern)
         is_correct = answers_match(predicted, gt)
         if (
             not is_correct

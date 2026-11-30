@@ -7,6 +7,7 @@ from opd.data.prompt import ValDataset, val_collate_fn
 from opd.utils.eval import (
     extract_answer,
     answers_match,
+    ground_truth_for_matching,
     score_problems,
     should_try_full_response_match,
 )
@@ -100,7 +101,7 @@ class EvaluationMixin:
                         resp_text = tokenizer.decode(responses[i], skip_special_tokens=True)
                         predicted = self.extract_answer(resp_text)
                         gt_raw = ground_truths[i].strip()
-                        gt = self.extract_answer(gt_raw) or gt_raw
+                        gt = ground_truth_for_matching(gt_raw, pattern=answer_pattern or None)
                         is_correct = self.answers_match(predicted, gt)
                         if (
                             not is_correct
@@ -136,7 +137,7 @@ class EvaluationMixin:
                     responses_multi = gen_out["responses_multi"]
                     for i, samples in enumerate(responses_multi):
                         gt_raw = ground_truths[i].strip()
-                        gt = self.extract_answer(gt_raw) or gt_raw
+                        gt = ground_truth_for_matching(gt_raw, pattern=answer_pattern or None)
                         n_correct = 0
                         for s_idx, resp_ids in enumerate(samples):
                             resp_text = tokenizer.decode(resp_ids, skip_special_tokens=True)
